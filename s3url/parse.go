@@ -25,6 +25,8 @@ type Location struct {
 // empty settings before parsing and reserve space for their object names by
 // setting maxPrefixBytes to the remaining byte budget, including zero.
 // The decoded prefix must be valid UTF-8 without controls or empty segments.
+// Parse rejects . and .. segments because stores and proxies may normalize
+// them to a different path.
 //
 // An endpoint accepts an ASCII hostname, IPv4 address or bracketed IPv6
 // address, optionally followed by a port from 1 to 65535. To avoid ambiguous
@@ -55,6 +57,12 @@ func Parse(raw string, maxPrefixBytes int) (Location, error) {
 		return Location{}, errors.New("prefix must not start or end with a slash")
 	case strings.Contains(prefix, "//"):
 		return Location{}, errors.New("prefix must not contain empty path segments")
+	}
+
+	for _, segment := range strings.Split(prefix, "/") {
+		if segment == "." || segment == ".." {
+			return Location{}, errors.New("prefix must not contain . or .. path segments")
+		}
 	}
 
 	query, err := url.ParseQuery(u.RawQuery)
