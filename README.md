@@ -2,6 +2,12 @@
 
 Shared Go packages for Buildkite. Requires Go 1.23 or newer.
 
+## s3url
+
+Use [`s3url.Parse`](s3url/parse.go) to read a bucket, optional key prefix and optional HTTPS endpoint from a location such as `s3://ci-cache/team?endpoint=minio.example:9000`. Handle empty settings before parsing. Pass the maximum decoded prefix length in bytes after reserving space for the separator and your longest object name.
+
+The parser checks syntax without the AWS SDK. You still decide which endpoints to trust and how to configure your client.
+
 ## filewrite
 
 Use [`filewrite`](filewrite/filewrite.go) for bytes-based file creation and replacement on Unix filesystems with directory syncing support:
